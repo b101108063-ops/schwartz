@@ -31,3 +31,9 @@ date = ["date", "publishDate", "lastmod"]
   mediatype = "application/json"
   baseName = "index"
   isPlainText = true
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[params]
+  defaultTheme = "dark"
