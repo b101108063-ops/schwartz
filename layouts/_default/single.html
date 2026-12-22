@@ -1,69 +1,63 @@
+{{ define "tools" }}<button type="button" id="toc-btn" aria-expanded="false" aria-controls="toc">目錄</button>{{ end }}
 {{ define "main" }}
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    {{- $path := .RelPermalink -}}
-    
-    {{ if in $path "schwartz" }}
-        <div class="note-breadcrumb">
-            Schwartz 外科學
-        </div>
-        <h1 class="post-title chapter-title">
-            {{ .Title }}
-        </h1>
-    {{ else }}
-        <h1 class="post-title">{{ .Title }}</h1>
-    {{ end }}
-  </header>
-  
-  <div class="post-content">
-    {{ .Content }}
-  </div>
-
-  <footer class="post-footer">
-    {{- if .Params.tags }}
-    <ul class="post-tags">
-      {{- range ($.GetTerms "tags") }}
-      <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
-      {{- end }}
+<div class="page">
+  <nav class="toc" id="toc" aria-label="本章目錄">
+    <ul>
+    {{- range .Fragments.Headings }}{{ template "toc" . }}{{ end }}
     </ul>
-    {{- end }}
-  </footer>
-</article>
-
-</main>
-
-<style>
-    .post-content > h1:first-child { display: none !important; }
-    .post-content { font-size: 1.02rem; line-height: 1.7; color: #e5e7eb; }
-    .note-breadcrumb { font-size: 0.85rem; color: #3a86ff; margin-bottom: 0.4rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .chapter-title { font-size: 1.8rem; color: #60a5fa; margin-bottom: 0.3rem; font-weight: 700; }
-    .post-content h2 { font-size: 1.4rem; color: #60a5fa; border-left: 4px solid #3a86ff; padding-left: 12px; margin-top: 2.2rem; margin-bottom: 1rem; font-weight: 600; }
-    .post-content h3 { font-size: 1.2rem; color: #93c5fd; margin-top: 1.8rem; margin-bottom: 0.8rem; font-weight: 600; }
-    .post-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.2rem; }
-    .post-content li { margin-bottom: 0.5rem; line-height: 1.6; }
-    .post-content table { width: 100%; border-collapse: collapse; margin: 1.8rem 0; font-size: 0.95rem; background-color: #242526; border-radius: 8px; overflow-x: auto; display: block; border: 1px solid #38393a; }
-    .post-content th, .post-content td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #38393a; color: #e5e7eb; }
-    .post-content th { background-color: #2a2b2c; color: #3a86ff; font-weight: bold; }
-    .post-content tr:last-child td { border-bottom: none; }
-    .post-content tr:hover { background-color: #2a2b2c; }
-    .post-content blockquote { border-left: 4px solid #3a86ff; padding: 12px 16px; margin: 1.5rem 0; background-color: #242526; border-radius: 4px; }
-    .post-content blockquote p { margin-bottom: 0.5rem; color: #9ca3af; }
-    .post-content strong { color: #60a5fa; font-weight: 600; }
-    .post-content em { color: #93c5fd; }
-</style>
-
+  </nav>
+  <main id="main">
+    <h1>{{ with partial "num.html" . }}<span class="num">{{ . }}</span>{{ end }}<span>{{ .Title }}{{ with .Params.title_en }}<small lang="en">{{ . }}</small>{{ end }}</span></h1>
+    <article class="prose">
+{{- $parts := split .Content `<h2 id="參考文獻-references">` }}
+{{ index $parts 0 | safeHTML }}
+{{- with index $parts 1 }}
+<details class="refs"><summary><h2 id="參考文獻-references">參考文獻</h2></summary>
+{{ index (split . "</h2>") 1 | safeHTML }}
+</details>
+{{- end }}
+    </article>
+    {{- $all := site.RegularPages.ByWeight }}
+    {{- $i := .Weight }}
+    {{- $prev := last 1 (where $all "Weight" "lt" $i) }}
+    {{- $next := first 1 (where $all "Weight" "gt" $i) }}
+    <nav class="turn" aria-label="前後章">
+      {{ range $prev }}<a class="prev" rel="prev" href="{{ .RelPermalink }}"><small>上一章</small><span class="num">{{ partial "num.html" . }}</span> {{ .Title }}</a>{{ end }}
+      {{ range $next }}<a class="next" rel="next" href="{{ .RelPermalink }}"><small>下一章</small><span class="num">{{ partial "num.html" . }}</span> {{ .Title }}</a>{{ end }}
+    </nav>
+  </main>
+</div>
+{{ end }}
+{{ define "toc" }}
+  {{- if and .ID (eq .Level 2) (ne .Title "章節導讀") }}
+      <li><a href="#{{ .ID }}">{{ .Title | plainify | htmlUnescape | strings.TrimSuffix " (References)" }}</a></li>
+  {{- end }}
+  {{- if lt .Level 2 }}{{ range .Headings }}{{ template "toc" . }}{{ end }}{{ end }}
+{{- end }}
+{{ define "scripts" }}
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    var contentHeadings = document.querySelectorAll('.post-content h1, .post-content h2');
-    if (contentHeadings.length > 0) {
-        var firstHeading = contentHeadings[0];
-        var expectedTitle = "{{ .Title }}".trim();
-        if (firstHeading.innerText.trim() === expectedTitle) {
-            firstHeading.style.display = 'none';
-        }
-    }
-});
+(function () {
+  var toc = document.getElementById('toc'), btn = document.getElementById('toc-btn');
+  function open(v) { toc.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); btn.textContent = v ? '關閉' : '目錄'; }
+  btn.addEventListener('click', function () { open(!toc.classList.contains('open')); });
+  toc.addEventListener('click', function (e) { if (e.target.closest('a')) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.classList.contains('open')) { open(false); btn.focus(); } });
+
+  var links = [].slice.call(toc.querySelectorAll('a'));
+  var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+  var cur = -1, queued = false;
+  function spy() {
+    queued = false;
+    var n = 0;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 120) n = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) n = links.length - 1;
+    if (n === cur || !links[n]) return;
+    if (links[cur]) links[cur].removeAttribute('aria-current');
+    links[n].setAttribute('aria-current', 'true');
+    cur = n;
+  }
+  addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+  spy();
+})();
 </script>
 {{ end }}

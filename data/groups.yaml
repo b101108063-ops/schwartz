@@ -1,0 +1,16 @@
+# 首頁章節分組（依 weight 起訖）。只供瀏覽，不是原書的 Part 名稱。
+- { name: 外科基礎, from: 1, to: 6 }
+- { name: 創傷與傷口, from: 7, to: 9 }
+- { name: 腫瘤與移植, from: 10, to: 11 }
+- { name: 安全、監測與技術, from: 12, to: 15 }
+- { name: 皮膚與乳房, from: 16, to: 17 }
+- { name: 頭頸與胸腔, from: 18, to: 19 }
+- { name: 心臟與血管, from: 20, to: 24 }
+- { name: 食道、胃與腸, from: 25, to: 30 }
+- { name: 肝膽胰脾, from: 31, to: 34 }
+- { name: 腹壁、疝氣與軟組織, from: 35, to: 37 }
+- { name: 內分泌與小兒, from: 38, to: 39 }
+- { name: 泌尿、婦科與神經, from: 40, to: 42 }
+- { name: 骨科、手外與整形, from: 43, to: 45 }
+- { name: 麻醉、老年與安寧, from: 46, to: 48 }
+- { name: 照護系統與教育, from: 49, to: 999 }
