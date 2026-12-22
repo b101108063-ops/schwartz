@@ -1,0 +1,5 @@
+{{- $s := slice -}}
+{{- range (where site.RegularPages.ByWeight "Params.chapter" "!=" nil) -}}
+{{- $s = $s | append (dict "num" (partial "num.html" .) "title" .Title "en" .Params.title_en "content" (index (split .Content `<h2 id="參考文獻-references">`) 0 | plainify | htmlUnescape) "permalink" .RelPermalink) -}}
+{{- end -}}
+{{- $s | jsonify -}}

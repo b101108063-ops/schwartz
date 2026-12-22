@@ -1,6 +1,6 @@
-baseURL = "/schwartz/"
+baseURL = "https://b101108063-ops.github.io/schwartz/"
 locale = "zh-tw"
-theme = "PaperMod"
+title = "Schwartz 外科學"
 
 [frontmatter]
 date = ["date", "publishDate", "lastmod"]
@@ -21,7 +21,7 @@ date = ["date", "publishDate", "lastmod"]
   [[menu.main]]
     identifier = "search"
     name = "搜尋"
-    url = "/schwartz/search/"
+    url = "/search/"
     weight = 20
 
 [outputs]
@@ -34,6 +34,3 @@ date = ["date", "publishDate", "lastmod"]
 
 [markup.goldmark.renderer]
   unsafe = true
-
-[params]
-  defaultTheme = "dark"
